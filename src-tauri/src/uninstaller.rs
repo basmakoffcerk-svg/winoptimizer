@@ -24,6 +24,7 @@ mod win_impl {
     use winreg::enums::*;
     use winreg::RegKey;
     use std::process::Command;
+    use std::path::{Path, PathBuf};
 
     pub fn get_apps() -> Vec<InstalledApp> {
         let mut apps = Vec::new();
@@ -34,7 +35,7 @@ mod win_impl {
         ];
 
         for (root, path) in targets {
-            let root_key = RegKey::predefined(root);
+            let root_key = RegKey::predef(root);
             if let Ok(uninstall_key) = root_key.open_subkey_with_flags(path, KEY_READ) {
                 for name_res in uninstall_key.enum_keys() {
                     if let Ok(subkey_name) = name_res {
@@ -175,7 +176,7 @@ mod win_impl {
         let registry_roots = vec![HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE];
         for root in registry_roots {
             let root_name = if root == HKEY_CURRENT_USER { "HKCU" } else { "HKLM" };
-            let root_key = RegKey::predefined(root);
+            let root_key = RegKey::predef(root);
             
             if let Ok(software_key) = root_key.open_subkey_with_flags("Software", KEY_READ) {
                 for name_res in software_key.enum_keys().flatten() {
@@ -219,9 +220,9 @@ mod win_impl {
                 }
                 let root_str = parts[0];
                 let root = if root_str == "HKCU" {
-                    RegKey::predefined(HKEY_CURRENT_USER)
+                    RegKey::predef(HKEY_CURRENT_USER)
                 } else if root_str == "HKLM" {
-                    RegKey::predefined(HKEY_LOCAL_MACHINE)
+                    RegKey::predef(HKEY_LOCAL_MACHINE)
                 } else {
                     return Err("Неизвестный корневой раздел реестра".to_string());
                 };

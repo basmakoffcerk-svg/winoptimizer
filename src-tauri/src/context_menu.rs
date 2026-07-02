@@ -17,7 +17,7 @@ mod win_impl {
 
     pub fn scan_menu() -> Vec<ContextMenuItem> {
         let mut items = Vec::new();
-        let hkcr = RegKey::predefined(HKEY_CLASSES_ROOT);
+        let hkcr = RegKey::predef(HKEY_CLASSES_ROOT);
 
         // 1. Сканируем обработчики для всех файлов (*\shellex\ContextMenuHandlers)
         if let Ok(handlers) = hkcr.open_subkey_with_flags("*\\shellex\\ContextMenuHandlers", KEY_READ) {
@@ -86,7 +86,7 @@ mod win_impl {
     }
 
     pub fn toggle_menu_item(item: &ContextMenuItem, enable: bool) -> Result<(), String> {
-        let hkcr = RegKey::predefined(HKEY_CLASSES_ROOT);
+        let hkcr = RegKey::predef(HKEY_CLASSES_ROOT);
 
         // Разбираем путь реестра: "HKCR\\*\\shellex\\ContextMenuHandlers\\WinRAR"
         let parts: Vec<&str> = item.registry_path.split('\\').collect();

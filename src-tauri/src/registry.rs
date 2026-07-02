@@ -16,12 +16,13 @@ mod win_impl {
     use winreg::enums::*;
     use winreg::RegKey;
     use std::process::Command;
+    use std::path::Path;
 
     pub fn scan() -> Vec<RegistryIssue> {
         let mut issues = Vec::new();
 
         // 1. Сканируем автозагрузку пользователя
-        let hkcu = RegKey::predefined(HKEY_CURRENT_USER);
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
         if let Ok(run_key) = hkcu.open_subkey_with_flags(
             "Software\\Microsoft\\Windows\\CurrentVersion\\Run",
             KEY_READ,
@@ -45,7 +46,7 @@ mod win_impl {
         }
 
         // 2. Сканируем системную автозагрузку
-        let hklm = RegKey::predefined(HKEY_LOCAL_MACHINE);
+        let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
         if let Ok(run_key) = hklm.open_subkey_with_flags(
             "Software\\Microsoft\\Windows\\CurrentVersion\\Run",
             KEY_READ,
@@ -105,9 +106,9 @@ mod win_impl {
 
     pub fn fix_issue(issue: &RegistryIssue) -> Result<(), String> {
         let root_key = if issue.key_path.starts_with("HKCU") {
-            RegKey::predefined(HKEY_CURRENT_USER)
+            RegKey::predef(HKEY_CURRENT_USER)
         } else if issue.key_path.starts_with("HKLM") {
-            RegKey::predefined(HKEY_LOCAL_MACHINE)
+            RegKey::predef(HKEY_LOCAL_MACHINE)
         } else {
             return Err("Unknown registry root".to_string());
         };

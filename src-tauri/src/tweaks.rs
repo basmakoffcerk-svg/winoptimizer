@@ -49,8 +49,8 @@ mod win_impl {
         ];
 
         // Проверяем текущее состояние твиков
-        let hkcu = RegKey::predefined(HKEY_CURRENT_USER);
-        let hklm = RegKey::predefined(HKEY_LOCAL_MACHINE);
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
 
         // 1. Быстрое выключение
         if let Ok(desktop_key) = hkcu.open_subkey("Control Panel\\Desktop") {
@@ -100,8 +100,8 @@ mod win_impl {
     }
 
     pub fn apply_tweak_impl(tweak_id: &str, enable: bool) -> Result<(), String> {
-        let hkcu = RegKey::predefined(HKEY_CURRENT_USER);
-        let hklm = RegKey::predefined(HKEY_LOCAL_MACHINE);
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
 
         match tweak_id {
             "fast_shutdown" => {
