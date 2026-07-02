@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WinOptimizer</title>
+    <script type="module" src="/main.js" defer></script>
+  </head>
+
+  <body>
+    <!-- Фоновые декоративные свечения для эффекта глубины -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-layout">
+      <!-- Боковое меню -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path fill="currentColor" d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M12,6A6,6 0 0,0 6,12A6,6 0 0,0 12,18A6,6 0 0,0 18,12A6,6 0 0,0 12,6M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8Z"/>
+            </svg>
+          </div>
+          <span class="brand-name">WinOptimizer</span>
+        </div>
+
+        <nav class="nav-menu">
+          <button class="nav-item active" data-tab="dashboard">
+            <span class="nav-icon">📊</span> Дашборд
+          </button>
+          <button class="nav-item" data-tab="cleaner">
+            <span class="nav-icon">🧹</span> Очистка диска
+          </button>
+          <button class="nav-item" data-tab="registry">
+            <span class="nav-icon">🛠️</span> Реестр
+          </button>
+          <button class="nav-item" data-tab="tweaks">
+            <span class="nav-icon">🚀</span> Оптимизация
+          </button>
+          <button class="nav-item" data-tab="uninstaller">
+            <span class="nav-icon">📦</span> Деинсталлятор
+          </button>
+          <button class="nav-item" data-tab="treemap">
+            <span class="nav-icon">🔍</span> Карта диска
+          </button>
+          <button class="nav-item" data-tab="installer">
+            <span class="nav-icon">📥</span> Установка софта
+          </button>
+          <button class="nav-item" data-tab="contextmenu">
+            <span class="nav-icon">🖱️</span> Контекстное меню
+          </button>
+        </nav>
+
+        <!-- Быстрая инфа о системе в сайдбаре -->
+        <div class="sidebar-system-info">
+          <div class="system-label">Система</div>
+          <div id="sb-os-name" class="system-value">Определение...</div>
+          <div class="system-label">Процессор</div>
+          <div id="sb-cpu-name" class="system-value-small">Определение...</div>
+        </div>
+      </aside>
+
+      <!-- Главный контент -->
+      <div class="main-container">
+        <!-- Шапка окна (Drag Region) -->
+        <header class="titlebar" data-tauri-drag-region>
+          <div class="titlebar-drag-area" data-tauri-drag-region></div>
+          <div class="titlebar-controls">
+            <button class="titlebar-button" id="btn-minimize" title="Свернуть">&#8212;</button>
+            <button class="titlebar-button close" id="btn-close" title="Закрыть">&#10005;</button>
+          </div>
+        </header>
+
+        <!-- Рабочая зона -->
+        <div class="content-area">
+          
+          <!-- Вкладка: Дашборд -->
+          <section id="tab-dashboard" class="tab-content active">
+            <div class="dashboard-header">
+              <h1>Состояние системы</h1>
+              <p>Мониторинг ресурсов и быстрая оптимизация в один клик</p>
+            </div>
+            
+            <div class="dashboard-grid">
+              <!-- Карточка статуса -->
+              <div class="card status-card">
+                <div class="status-gauge">
+                  <svg viewBox="0 0 36 36" class="circular-chart">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path id="status-progress" class="circle-progress" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <text x="18" y="20.35" class="percentage" id="status-percent">100%</text>
+                  </svg>
+                </div>
+                <div class="status-info">
+                  <h3 id="status-title">Система оптимизирована</h3>
+                  <p id="status-desc">Все показатели в пределах нормы. Проведите анализ для глубокой очистки.</p>
+                  <div class="btn-group" style="margin-top: 15px;">
+                    <button class="btn btn-primary" id="btn-quick-scan">Быстрый анализ</button>
+                    <button class="btn" id="btn-boost-ram" style="background: linear-gradient(135deg, var(--purple), #6d28d9); color: #fff; box-shadow: 0 4px 15px var(--purple-glow);">⚡ Очистить ОЗУ</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Карточки системных ресурсов -->
+              <div class="resource-cards">
+                <!-- CPU -->
+                <div class="card resource-card">
+                  <div class="resource-header">
+                    <span>Загрузка процессора</span>
+                    <span id="val-cpu" class="resource-val">0%</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div id="bar-cpu" class="progress-bar" style="width: 0%"></div>
+                  </div>
+                </div>
+                
+                <!-- RAM -->
+                <div class="card resource-card">
+                  <div class="resource-header">
+                    <span>Использование ОЗУ</span>
+                    <span id="val-ram" class="resource-val">0% (0 / 0 ГБ)</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div id="bar-ram" class="progress-bar purple" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- DISK -->
+                <div class="card resource-card">
+                  <div class="resource-header">
+                    <span>Системный диск C:</span>
+                    <span id="val-disk" class="resource-val">0% (Свободно: 0 ГБ)</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div id="bar-disk" class="progress-bar cyan" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Вкладка: Очистка диска -->
+          <section id="tab-cleaner" class="tab-content">
+            <div class="tab-header">
+              <h2>Очистка временных файлов</h2>
+              <p>Безопасное удаление ненужного мусора, логов и кэша приложений</p>
+            </div>
+
+            <div class="cleaner-layout">
+              <div class="cleaner-options">
+                <div class="card select-card">
+                  <h3>Выберите категории для очистки</h3>
+                  
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="chk-clean-temp" checked>
+                    <span class="checkmark"></span>
+                    <div class="chk-label-box">
+                      <span class="chk-title">Временные файлы системы</span>
+                      <span class="chk-desc">Папки Temp, кэш Prefetch и временные файлы Windows</span>
+                    </div>
+                  </label>
+
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="chk-clean-log" checked>
+                    <span class="checkmark"></span>
+                    <div class="chk-label-box">
+                      <span class="chk-title">Логи и отчеты об ошибках</span>
+                      <span class="chk-desc">События Windows, отчеты о сбоях и файлы дампов памяти</span>
+                    </div>
+                  </label>
+
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="chk-clean-cache" checked>
+                    <span class="checkmark"></span>
+                    <div class="chk-label-box">
+                      <span class="chk-title">Кэш браузеров</span>
+                      <span class="chk-desc">Временные файлы Google Chrome, Microsoft Edge и др.</span>
+                    </div>
+                  </label>
+
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="chk-clean-browser-opt" checked>
+                    <span class="checkmark"></span>
+                    <div class="chk-label-box">
+                      <span class="chk-title">Сжатие баз браузеров</span>
+                      <span class="chk-desc">Оптимизация и дефрагментация баз данных (SQLite VACUUM)</span>
+                    </div>
+                  </label>
+
+                  <div class="btn-group">
+                    <button class="btn btn-primary" id="btn-scan-files">Анализировать диск</button>
+                    <button class="btn btn-success hidden" id="btn-clean-files">Очистить выбранное</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Результаты анализа -->
+              <div class="cleaner-results card">
+                <div id="clean-results-placeholder" class="results-placeholder">
+                  <div class="placeholder-icon">🔍</div>
+                  <p>Запустите сканирование для анализа занимаемого места</p>
+                </div>
+
+                <div id="clean-results-data" class="results-data hidden">
+                  <div class="results-summary">
+                    <span>Найдено файлов: <strong id="clean-files-count">0</strong></span>
+                    <span>Общий размер: <strong id="clean-files-size" class="highlight-text">0 МБ</strong></span>
+                  </div>
+                  <div class="file-list-wrapper">
+                    <table class="file-list-table">
+                      <thead>
+                        <tr>
+                          <th style="width: 40px;"><input type="checkbox" id="chk-select-all-files" checked></th>
+                          <th>Имя файла / Путь</th>
+                          <th style="width: 120px;">Категория</th>
+                          <th style="width: 100px; text-align: right;">Размер</th>
+                        </tr>
+                      </thead>
+                      <tbody id="file-list-body">
+                        <!-- Сюда вставляются файлы через JS -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Лоадер -->
+                <div id="clean-loader" class="loader-box hidden">
+                  <div class="spinner"></div>
+                  <p id="clean-loader-text">Сканирование диска...</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Вкладка: Очистка реестра -->
+          <section id="tab-registry" class="tab-content">
+            <div class="tab-header">
+              <h2>Очистка и исправление реестра</h2>
+              <p>Поиск недействительных ключей, битых путей автозагрузки и DLL</p>
+            </div>
+
+            <div class="registry-layout">
+              <div class="card registry-actions">
+                <h3>Диагностика реестра</h3>
+                <p>Перед исправлением ошибок WinOptimizer автоматически создаст резервную копию ветки реестра в вашей папке Документы.</p>
+                <div class="btn-group">
+                  <button class="btn btn-primary" id="btn-scan-reg">Сканировать реестр</button>
+                  <button class="btn btn-success hidden" id="btn-fix-reg">Исправить ошибки</button>
+                </div>
+              </div>
+
+              <!-- Результаты анализа реестра -->
+              <div class="registry-results card">
+                <div id="reg-results-placeholder" class="results-placeholder">
+                  <div class="placeholder-icon">🛠️</div>
+                  <p>Нажмите «Сканировать реестр» для поиска ошибок конфигурации</p>
+                </div>
+
+                <div id="reg-results-data" class="results-data hidden">
+                  <div class="results-summary">
+                    <span>Найдено проблем: <strong id="reg-issues-count" class="highlight-text">0</strong></span>
+                  </div>
+                  <div class="file-list-wrapper">
+                    <table class="file-list-table">
+                      <thead>
+                        <tr>
+                          <th style="width: 40px;"><input type="checkbox" id="chk-select-all-reg" checked></th>
+                          <th>Ветка / Описание проблемы</th>
+                          <th style="width: 150px;">Тип ошибки</th>
+                        </tr>
+                      </thead>
+                      <tbody id="reg-list-body">
+                        <!-- Проблемы реестра -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Лоадер -->
+                <div id="reg-loader" class="loader-box hidden">
+                  <div class="spinner"></div>
+                  <p id="reg-loader-text">Анализ записей реестра...</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Вкладка: Оптимизация (Твики) -->
+          <section id="tab-tweaks" class="tab-content">
+            <div class="tab-header">
+              <h2>Системная оптимизация</h2>
+              <p>Применение скрытых настроек Windows для максимальной производительности</p>
+            </div>
+
+            <div class="tweaks-grid" id="tweaks-container">
+              <!-- Сюда динамически вставляются твики через JS -->
+            </div>
+          </section>
+
+          <!-- Вкладка: Деинсталлятор -->
+          <section id="tab-uninstaller" class="tab-content">
+            <div class="tab-header">
+              <h2>Деинсталляция программ</h2>
+              <p>Удаление приложений и глубокая зачистка всех оставшихся следов на диске и в реестре</p>
+            </div>
+
+            <div class="uninstaller-layout">
+              <div class="card uninstaller-controls-card" style="display: flex; gap: 12px; margin-bottom: 20px; align-items: center;">
+                <input type="text" id="search-apps" placeholder="Поиск программ по имени или издателю..." style="flex-grow: 1; margin-right: 0;">
+                <button class="btn btn-primary" id="btn-refresh-apps">Обновить список</button>
+              </div>
+
+              <!-- Список установленного ПО -->
+              <div class="uninstaller-results card" style="height: 400px; display: flex; flex-direction: column; justify-content: center;">
+                <div id="apps-loader" class="loader-box hidden">
+                  <div class="spinner"></div>
+                  <p>Получение списка установленных программ...</p>
+                </div>
+
+                <div id="apps-data" class="results-data">
+                  <div class="results-summary">
+                    <span>Всего найдено приложений: <strong id="apps-count">0</strong></span>
+                  </div>
+                  <div class="file-list-wrapper">
+                    <table class="file-list-table">
+                      <thead>
+                        <tr>
+                          <th>Название программы</th>
+                          <th>Издатель</th>
+                          <th style="width: 120px;">Версия</th>
+                          <th style="width: 120px; text-align: right;">Действие</th>
+                        </tr>
+                      </thead>
+                      <tbody id="apps-list-body">
+                        <!-- Сюда вставляются приложения через JS -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Вкладка: Карта диска (WizTree) -->
+          <section id="tab-treemap" class="tab-content">
+            <div class="tab-header">
+              <h2>Анализ занятого места (Карта диска)</h2>
+              <p>Визуализация файлов в виде интерактивной сетки блоков. Легко находите самые тяжелые файлы.</p>
+            </div>
+
+            <div class="treemap-layout">
+              <div class="card treemap-controls-card" style="display: flex; gap: 12px; margin-bottom: 20px; align-items: center;">
+                <input type="text" id="scan-path-input" placeholder="Введите путь для сканирования (например, C:\ или /tmp)..." style="flex-grow: 1; margin-right: 0;">
+                <button class="btn btn-primary" id="btn-scan-treemap">Анализировать</button>
+              </div>
+
+              <!-- Блок визуализации -->
+              <div class="treemap-visual-box" style="position: relative; min-height: 480px; display: flex; flex-direction: column; justify-content: center;">
+                <div id="treemap-loader" class="loader-box hidden">
+                  <div class="spinner"></div>
+                  <p>Сканирование каталогов и анализ размеров файлов...</p>
+                </div>
+
+                <div id="treemap-data" class="treemap-container hidden" style="display: flex; gap: 20px; align-items: stretch; height: 420px;">
+                  <div class="canvas-wrapper" style="flex-grow: 1; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; position: relative;">
+                    <canvas id="treemap-canvas" width="600" height="420" style="display: block; cursor: pointer; width: 100%; height: 100%;"></canvas>
+                  </div>
+                  <div class="card treemap-details-card" style="width: 280px; flex-shrink: 0; display: flex; flex-direction: column; padding: 20px;">
+                    <h3>Выбранный файл</h3>
+                    <div id="treemap-file-info" style="flex-grow: 1; display: flex; flex-direction: column; gap: 10px; word-break: break-all;">
+                      <p style="color: var(--text-muted);">Наведите на блок на карте, чтобы просмотреть сведения.</p>
+                    </div>
+                    <button class="btn btn-danger hidden" id="btn-delete-treemap-file">Удалить файл</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Вкладка: Установка софта -->
+          <section id="tab-installer" class="tab-content">
+            <div class="tab-header">
+              <h2>Пакетный установщик программ</h2>
+              <p>Установка полезного и портативного софта в тихом режиме из локальной папки</p>
+            </div>
+
+            <div class="installer-layout">
+              <div class="card installer-info-card" style="margin-bottom: 20px; background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(18, 22, 41, 0.65)); border: 1px solid rgba(6, 182, 212, 0.2);">
+                <p style="margin: 0; line-height: 1.5; font-size: 0.95rem;">
+                  ℹ️ <strong>Инструкция:</strong> Положите файлы установщиков в папку <code>installers</code> рядом с этой утилитой, а также настройте файл <code>installers.json</code>, чтобы они появились в списке ниже. Кнопка «Установить» запускает тихую фоновую установку.
+                </p>
+              </div>
+
+              <div class="installer-controls-card" style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                <button class="btn btn-primary" id="btn-refresh-installer">Обновить список</button>
+              </div>
+
+              <!-- Лоадер -->
+              <div id="installer-loader" class="loader-box hidden" style="margin-top: 50px;">
+                <div class="spinner"></div>
+                <p>Сканирование каталога установщиков...</p>
+              </div>
+
+              <!-- Сетка карточек -->
+              <div class="installer-grid" id="installer-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- Карточки будут добавлены динамически -->
+              </div>
+            </div>
+          </section>
+
+          <!-- Вкладка: Контекстное меню -->
+          <section id="tab-contextmenu" class="tab-content">
+            <div class="tab-header">
+              <h2>Менеджер контекстного меню</h2>
+              <p>Включение и отключение элементов правого клика мыши в Проводнике Windows</p>
+            </div>
+
+            <div class="contextmenu-layout">
+              <div class="card contextmenu-actions-card" style="display: flex; gap: 12px; margin-bottom: 20px; align-items: center;">
+                <input type="text" id="search-contextmenu" placeholder="Поиск элементов контекстного меню..." style="flex-grow: 1; margin-right: 0;">
+                <button class="btn btn-primary" id="btn-refresh-contextmenu">Обновить список</button>
+              </div>
+
+              <!-- Результаты контекстного меню -->
+              <div class="contextmenu-results card" style="height: 480px; display: flex; flex-direction: column; justify-content: center;">
+                <div id="contextmenu-loader" class="loader-box hidden">
+                  <div class="spinner"></div>
+                  <p>Сканирование разделов реестра...</p>
+                </div>
+
+                <div id="contextmenu-data" class="results-data">
+                  <div class="results-summary">
+                    <span>Всего элементов: <strong id="contextmenu-count">0</strong></span>
+                  </div>
+                  <div class="file-list-wrapper">
+                    <table class="file-list-table">
+                      <thead>
+                        <tr>
+                          <th>Название элемента</th>
+                          <th>Путь в реестре</th>
+                          <th style="width: 100px; text-align: center;">Статус</th>
+                        </tr>
+                      </thead>
+                      <tbody id="contextmenu-list-body">
+                        <!-- Сюда вставляются элементы через JS -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Модалка успешного исправления/очистки -->
+    <div id="alert-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-icon">✅</div>
+        <h3 id="modal-title">Готово!</h3>
+        <p id="modal-desc">Очистка успешно завершена.</p>
+        <button class="btn btn-primary" id="btn-modal-ok">OK</button>
+      </div>
+    </div>
+
+    <!-- Модалка остатков программы (Leftovers) -->
+    <div id="leftovers-modal" class="modal-overlay hidden">
+      <div class="modal-card" style="width: 650px; max-width: 90%;">
+        <div class="modal-icon" style="color: var(--cyan); filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.2));">🔍</div>
+        <h3 id="leftovers-title">Обнаружены остатки программы</h3>
+        <p>Стандартный деинсталлятор завершил работу. WinOptimizer нашел следующие остаточные файлы и ключи реестра:</p>
+        
+        <div class="leftovers-wrapper" style="max-height: 200px; overflow-y: auto; text-align: left; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(0,0,0,0.2);">
+          <table class="file-list-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;"><input type="checkbox" id="chk-select-all-leftovers" checked></th>
+                <th>Путь остатка</th>
+                <th style="width: 110px;">Тип</th>
+                <th style="width: 100px; text-align: right;">Размер</th>
+              </tr>
+            </thead>
+            <tbody id="leftovers-list-body">
+              <!-- Остатки -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="btn-group" style="justify-content: center;">
+          <button class="btn btn-success" id="btn-clean-leftovers">Удалить остатки</button>
+          <button class="btn" style="background-color: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border-color);" id="btn-skip-leftovers">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
